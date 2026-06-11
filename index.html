@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Riwayat Perawatan Kendaraan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS VARIABLES (TEMA TERANG & GELAP) --- */
+        :root {
+            --bg-color: #f4f7fb;
+            --text-color: #2d3436;
+            --card-bg: #ffffff;
+            --primary-color: #6c5ce7;
+            --primary-hover: #5b4bc4;
+            --border-color: #dfe6e9;
+            --input-bg: #f8fafc;
+            --btn-edit: #00b894;
+            --btn-delete: #d63031;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1e272e;
+            --text-color: #f1f2f6;
+            --card-bg: #2f3640;
+            --primary-color: #a29bfe;
+            --primary-hover: #8c82f0;
+            --border-color: #4b6584;
+            --input-bg: #353b48;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* --- HEADER & THEME TOGGLE --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        #theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+            outline: none;
+        }
+
+        /* --- FORM STYLES --- */
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        input, textarea {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input[type="file"] {
+            padding: 8px;
+        }
+
+        button.submit-btn {
+            grid-column: span 2;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button.submit-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* --- FITUR PENCARIAN --- */
+        .search-container {
+            margin-bottom: 15px;
+        }
+        
+        .search-container input {
+            width: 100%;
+        }
+
+        /* --- TABLE STYLES --- */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            /* Garis pemisah kolom tipis */
+            border-right: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        /* Menghilangkan garis pemisah di kolom paling kanan agar rapi */
+        th:last-child, td:last-child {
+            border-right: none;
+        }
+
+        th {
+            background-color: var(--input-bg);
+            font-weight: 600;
+        }
+
+        .nota-thumb {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+        }
+
+        .nota-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btns button {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .btn-edit { background-color: var(--btn-edit); }
+        .btn-delete { background-color: var(--btn-delete); }
+        .btn-edit:hover { opacity: 0.8; }
+        .btn-delete:hover { opacity: 0.8; }
+
+        /* --- MODAL IMAGE PREVIEW --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            padding-top: 50px; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.8); 
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover { color: #bbb; }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            form { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+            button.submit-btn { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Data Riwayat Perawatan dan Perbaikan Kendaraan Pribadi</h1>
+        <button id="theme-toggle" title="Ganti Tema">🌙</button>
+    </header>
+
+    <div class="card">
+        <form id="recordForm">
+            <input type="hidden" id="editIndex" value="-1">
+            
+            <div class="form-group">
+                <label for="mobil">Data Kendaraan (Merk/Plat)</label>
+                <input type="text" id="mobil" placeholder="Contoh: Honda HRV - B 1234 CD" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="waktu">Waktu/Tanggal</label>
+                <input type="date" id="waktu" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="jenis">Jenis Perawatan/Perbaikan</label>
+                <input type="text" id="jenis" placeholder="Contoh: Ganti Oli & Kampas Rem" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="biaya">Biaya (Rp)</label>
+                <input type="number" id="biaya" placeholder="Contoh: 850000" required>
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="catatan">Catatan Lainnya</label>
+                <textarea id="catatan" placeholder="Tambahkan keterangan suku cadang atau keluhan (Opsional)"></textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="nota">Upload Nota (Gambar)</label>
+                <input type="file" id="nota" accept="image/*">
+                <small style="opacity: 0.6; margin-top: 5px;">*Jika mengedit, kosongkan jika tidak ingin mengganti nota lama.</small>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Simpan Riwayat</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="🔍 Cari nama mobil, jenis servis, atau catatan...">
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kendaraan</th>
+                        <th>Tanggal</th>
+                        <th>Jenis Servis</th>
+                        <th>Biaya</th>
+                        <th>Catatan</th>
+                        <th>Nota</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTable">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        &copy; <span id="year"></span> PT Arta Makmur Jaya Sentosa. Hak Cipta Dilindungi.
+    </footer>
+</div>
+
+<div id="imageModal" class="modal">
+    <span class="close-modal" id="closeModal">&times;</span>
+    <img class="modal-content" id="imgPreview">
+</div>
+
+<script>
+    // Set Tahun Copyright Otomatis
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // --- FITUR DARK/LIGHT MODE ---
+    const themeToggle = document.getElementById('theme-toggle');
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    
+    if (currentTheme === 'dark') {
+        document.body.setAttribute('data-theme', 'dark');
+        themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.addEventListener('click', () => {
+        let theme = document.body.getAttribute('data-theme');
+        if (theme === 'dark') {
+            document.body.removeAttribute('data-theme');
+            localStorage.setItem('theme', 'light');
+            themeToggle.textContent = '🌙';
+        } else {
+            document.body.setAttribute('data-theme', 'dark');
+            localStorage.setItem('theme', 'dark');
+            themeToggle.textContent = '☀️';
+        }
+    });
+
+    // --- FORMAT RUPIAH ---
+    const formatRupiah = (angka) => {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+    }
+
+    // --- INISIALISASI DATA LOCAL STORAGE ---
+    let records = JSON.parse(localStorage.getItem('riwayatServis')) || [];
+    let tempBase64Nota = "";
+
+    // --- KOMPRESI GAMBAR (Mencegah LocalStorage Penuh) ---
+    function compressImage(file, callback) {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = event => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 800; // Lebar maksimal nota
+                const scaleSize = MAX_WIDTH / img.width;
+                canvas.width = MAX_WIDTH;
+                canvas.height = img.height * scaleSize;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                
+                const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7); // Kualitas 70%
+                callback(compressedBase64);
+            }
+        }
+    }
+
+    // Event File Upload
+    document.getElementById('nota').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            compressImage(file, function(base64) {
+                tempBase64Nota = base64;
+            });
+        }
+    });
+
+    // --- LISTENER PENCARIAN ---
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        renderTable(e.target.value);
+    });
+
+    // --- RENDER TABEL DENGAN FILTER PENCARIAN ---
+    function renderTable(searchTerm = "") {
+        const tbody = document.getElementById('dataTable');
+        tbody.innerHTML = '';
+
+        records.forEach((record, index) => {
+            // Logika Pencarian
+            const keyword = searchTerm.toLowerCase();
+            const textToSearch = `${record.mobil} ${record.waktu} ${record.jenis} ${record.catatan}`.toLowerCase();
+            
+            // Jika data cocok dengan pencarian, tampilkan
+            if (textToSearch.includes(keyword)) {
+                const tr = document.createElement('tr');
+                
+                // Gambar Nota
+                let notaHtml = record.nota 
+                    ? `<img src="${record.nota}" class="nota-thumb" onclick="openModal('${record.nota}')" title="Klik untuk perbesar">` 
+                    : `<span style="font-size:12px; opacity:0.5">Tidak ada</span>`;
+
+                tr.innerHTML = `
+                    <td><b>${record.mobil}</b></td>
+                    <td>${record.waktu}</td>
+                    <td>${record.jenis}</td>
+                    <td style="color:var(--btn-edit); font-weight:600;">${formatRupiah(record.biaya)}</td>
+                    <td><small>${record.catatan}</small></td>
+                    <td>${notaHtml}</td>
+                    <td class="action-btns">
+                        <button class="btn-edit" onclick="editData(${index})">Edit</button>
+                        <button class="btn-delete" onclick="deleteData(${index})">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+        });
+    }
+
+    // --- SIMPAN DATA (CREATE & UPDATE) ---
+    document.getElementById('recordForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const editIndex = document.getElementById('editIndex').value;
+        const newRecord = {
+            mobil: document.getElementById('mobil').value,
+            waktu: document.getElementById('waktu').value,
+            jenis: document.getElementById('jenis').value,
+            biaya: document.getElementById('biaya').value,
+            catatan: document.getElementById('catatan').value,
+            nota: tempBase64Nota // Menyimpan hasil kompresi
+        };
+
+        if (editIndex === "-1") {
+            // Mode Tambah Baru
+            records.push(newRecord);
+        } else {
+            // Mode Edit
+            if(!tempBase64Nota) {
+                // Jika tidak upload nota baru, gunakan nota lama
+                newRecord.nota = records[editIndex].nota;
+            }
+            records[editIndex] = newRecord;
+            document.getElementById('editIndex').value = "-1";
+            document.getElementById('submitBtn').textContent = "Simpan Riwayat";
+        }
+
+        // Simpan ke penyimpana lokal
+        localStorage.setItem('riwayatServis', JSON.stringify(records));
+        this.reset();
+        tempBase64Nota = ""; // Kosongkan variabel sementara
+        
+        // Bersihkan pencarian saat menyimpan agar data baru langsung terlihat
+        document.getElementById('searchInput').value = ""; 
+        renderTable();
+    });
+
+    // --- HAPUS DATA ---
+    function deleteData(index) {
+        if (confirm('Yakin ingin menghapus riwayat ini?')) {
+            records.splice(index, 1);
+            // Update penyimpanan lokal
+            localStorage.setItem('riwayatServis', JSON.stringify(records));
+            
+            // Render ulang tanpa menghapus keyword pencarian yang sedang aktif
+            const currentSearch = document.getElementById('searchInput').value;
+            renderTable(currentSearch);
+        }
+    }
+
+    // --- EDIT DATA ---
+    function editData(index) {
+        const data = records[index];
+        document.getElementById('mobil').value = data.mobil;
+        document.getElementById('waktu').value = data.waktu;
+        document.getElementById('jenis').value = data.jenis;
+        document.getElementById('biaya').value = data.biaya;
+        document.getElementById('catatan').value = data.catatan;
+        
+        document.getElementById('editIndex').value = index;
+        document.getElementById('submitBtn').textContent = "Update Riwayat";
+        tempBase64Nota = ""; // Reset upload sementara
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- MODAL IMAGE PREVIEW LENGKAP ---
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('imgPreview');
+    const closeModal = document.getElementById('closeModal');
+
+    function openModal(imgSrc) {
+        modal.style.display = "block";
+        modalImg.src = imgSrc;
+    }
+
+    closeModal.onclick = function() {
+        modal.style.display = "none";
+    }
+    
+    // Tutup modal jika klik area luar gambar
+    window.onclick = function(event) {
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // Load data pertama kali
+    renderTable();
+
+</script>
+</body>
+</html>
